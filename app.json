@@ -3,7 +3,7 @@
     "name": "Sổ Tay Ruộng Đồng",
     "slug": "qlnn-app",
     "scheme": "qlnn",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.qlnn.app",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#E8F5E9",
         "foregroundImage": "./assets/android-icon-foreground.png",

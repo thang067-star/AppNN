@@ -4,12 +4,14 @@ import {
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Expense, getExpenses, getPlotSummaries, PlotSummary } from '../../db/database';
 import { CARD_SHADOW, COLORS } from '../../constants/theme';
 import { formatCurrency } from '../../utils/format';
 import { exportExpensesCSV } from '../../utils/export';
 
 export default function ReportsScreen() {
+  const insets = useSafeAreaInsets();
   const [plots, setPlots] = useState<PlotSummary[]>([]);
   const [expenses, setExpenses] = useState<(Expense & { plot_name: string })[]>([]);
   const [exporting, setExporting] = useState(false);
@@ -60,7 +62,7 @@ export default function ReportsScreen() {
   ];
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.container} contentContainerStyle={[styles.content, { paddingBottom: 32 + insets.bottom }]}>
       <TouchableOpacity
         style={[styles.exportBtn, exporting && { opacity: 0.6 }]}
         onPress={handleExport}

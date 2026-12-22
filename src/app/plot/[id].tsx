@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   createSeason,
   deleteExpense,
@@ -32,6 +33,7 @@ import { exportExpensesCSV } from '../../utils/export';
 import { openGoogleMapsDirections } from '../../utils/location';
 
 export default function PlotDetailScreen() {
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const plotId = Number(id);
 
@@ -197,7 +199,7 @@ export default function PlotDetailScreen() {
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title: plot.name }} />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 36 + insets.bottom }]}>
         {/* Hero Card xanh đậm */}
         <View style={styles.heroCard}>
           <View style={styles.heroTopRow}>
@@ -508,7 +510,7 @@ export default function PlotDetailScreen() {
       {/* Modal nhập thu hoạch & giá bán */}
       <Modal visible={!!harvestModalSeason} transparent animationType="slide">
         <View style={styles.modalBottomOverlay}>
-          <View style={styles.bottomSheetCard}>
+          <View style={[styles.bottomSheetCard, { paddingBottom: 24 + insets.bottom }]}>
             <Text style={styles.modalTitle}>Thu hoạch: {harvestModalSeason?.name}</Text>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <View style={{ flex: 1 }}>
@@ -624,7 +626,7 @@ export default function PlotDetailScreen() {
       {/* Modal chỉnh sửa vụ mùa */}
       <Modal visible={!!editSeason} transparent animationType="slide">
         <View style={styles.modalBottomOverlay}>
-          <View style={styles.bottomSheetCard}>
+          <View style={[styles.bottomSheetCard, { paddingBottom: 24 + insets.bottom }]}>
             <Text style={styles.modalTitle}>Chỉnh sửa vụ mùa</Text>
             <Text style={styles.inputLbl}>Tên vụ mùa *</Text>
             <TextInput

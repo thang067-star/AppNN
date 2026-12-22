@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import {
   addExpense, CatalogItem, ExpenseCategory, getCatalogItems, getExpenseById,
@@ -17,6 +18,7 @@ import { calcSafeHarvestDate } from '../utils/quarantine';
 const CATEGORIES: ExpenseCategory[] = ['fertilizer', 'pesticide', 'labor', 'other'];
 
 export default function AddExpenseScreen() {
+  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ plotId?: string; category?: ExpenseCategory; expenseId?: string }>();
   const editingExpenseId = params.expenseId ? Number(params.expenseId) : null;
   const isEditing = !!editingExpenseId;
@@ -452,7 +454,7 @@ export default function AddExpenseScreen() {
       </ScrollView>
 
       {/* Thanh lưu cố định một chạm ở đáy màn hình */}
-      <View style={styles.stickyFooter}>
+      <View style={[styles.stickyFooter, { paddingBottom: 10 + insets.bottom }]}>
         <View style={styles.stickyTotalBox}>
           <Text style={styles.stickyTotalLbl}>Thành tiền</Text>
           <Text style={styles.stickyTotalVal}>{formatCurrency(computedTotal)}</Text>

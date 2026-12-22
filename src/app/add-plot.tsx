@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createPlotWithInitialSeason, getPlotById, updatePlot } from '../db/database';
 import { CARD_SHADOW, COLORS, RADIUS } from '../constants/theme';
 import { todayISO } from '../utils/format';
@@ -20,6 +21,7 @@ const AREA_UNITS = ['công', 'sào', 'ha', 'm²'];
 const CROPS = ['Lúa', 'Rau màu', 'Cây ăn trái', 'Bắp / Ngô', 'Khác'];
 
 export default function AddPlotScreen() {
+  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ plotId?: string }>();
   const editingPlotId = params.plotId ? Number(params.plotId) : null;
   const isEditing = !!editingPlotId;
@@ -227,7 +229,7 @@ export default function AddPlotScreen() {
       </ScrollView>
 
       {/* Sticky bottom bar */}
-      <View style={styles.stickyFooter}>
+      <View style={[styles.stickyFooter, { paddingBottom: 14 + insets.bottom }]}>
         <TouchableOpacity
           style={[styles.saveBtn, saving && { opacity: 0.6 }]}
           onPress={handleSave}

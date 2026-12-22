@@ -1,26 +1,17 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { TopTabBar } from '../../components/TopTabBar';
 import { COLORS } from '../../constants/theme';
 
 export default function TabLayout() {
   return (
     <Tabs
+      tabBar={(props) => <TopTabBar {...props} />}
       screenOptions={{
+        tabBarPosition: 'top',
+        headerShown: false,
         tabBarActiveTintColor: COLORS.primary,
         tabBarInactiveTintColor: COLORS.textMuted,
-        tabBarStyle: {
-          height: 62,
-          paddingBottom: 8,
-          paddingTop: 6,
-          backgroundColor: COLORS.surface,
-          borderTopColor: COLORS.border,
-          elevation: 8,
-        },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
-        headerStyle: { backgroundColor: COLORS.primaryDark },
-        headerTintColor: '#FFFFFF',
-        headerTitleStyle: { fontWeight: '700', fontSize: 17 },
-        headerShadowVisible: false,
       }}
     >
       <Tabs.Screen

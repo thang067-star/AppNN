@@ -4,12 +4,14 @@ import {
 } from 'react-native';
 import { Link, useFocusEffect, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getLocations, getPlotSummaries, PlotSummary } from '../../db/database';
 import { CARD_SHADOW, COLORS } from '../../constants/theme';
 import { formatCurrency, formatNumber } from '../../utils/format';
 import { openGoogleMapsDirections } from '../../utils/location';
 
 export default function HomeScreen() {
+  const insets = useSafeAreaInsets();
   const [plots, setPlots] = useState<PlotSummary[]>([]);
   const [locations, setLocations] = useState<string[]>([]);
   const [selectedLocation, setSelectedLocation] = useState<string>('Tất cả');
@@ -40,7 +42,7 @@ export default function HomeScreen() {
   return (
     <View style={styles.container}>
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: 30 + insets.bottom }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.primary]} />}
       >
         {/* Hero Card tổng quan */}

@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   addDebt, deleteDebt, deleteStockItem, Debt, ExpenseCategory,
   getDebts, getStockItems, payDebt, StockItem, updateDebt, updateStockItem, upsertStockItem,
@@ -15,6 +16,7 @@ import { formatCurrency, formatNumber, todayISO } from '../../utils/format';
 type Tab = 'stock' | 'debt';
 
 export default function StockDebtScreen() {
+  const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<Tab>('stock');
   const [stockItems, setStockItems] = useState<StockItem[]>([]);
   const [debts, setDebts] = useState<Debt[]>([]);
@@ -177,7 +179,7 @@ export default function StockDebtScreen() {
           <FlatList
             data={stockItems}
             keyExtractor={(i) => String(i.id)}
-            contentContainerStyle={styles.listContent}
+            contentContainerStyle={[styles.listContent, { paddingBottom: 90 + insets.bottom }]}
             ListEmptyComponent={
               <View style={styles.emptyBox}>
                 <Ionicons name="cube-outline" size={42} color={COLORS.textMuted} />
@@ -241,7 +243,7 @@ export default function StockDebtScreen() {
               );
             }}
           />
-          <TouchableOpacity style={styles.fab} onPress={openAddStock}>
+          <TouchableOpacity style={[styles.fab, { bottom: 20 + insets.bottom }]} onPress={openAddStock}>
             <Ionicons name="add" size={28} color="#FFF" />
           </TouchableOpacity>
         </View>
@@ -256,7 +258,7 @@ export default function StockDebtScreen() {
           <FlatList
             data={debts}
             keyExtractor={(d) => String(d.id)}
-            contentContainerStyle={styles.listContent}
+            contentContainerStyle={[styles.listContent, { paddingBottom: 90 + insets.bottom }]}
             ListEmptyComponent={
               <View style={styles.emptyBox}>
                 <Ionicons name="wallet-outline" size={42} color={COLORS.textMuted} />
@@ -314,7 +316,7 @@ export default function StockDebtScreen() {
               </View>
             )}
           />
-          <TouchableOpacity style={styles.fab} onPress={openAddDebt}>
+          <TouchableOpacity style={[styles.fab, { bottom: 20 + insets.bottom }]} onPress={openAddDebt}>
             <Ionicons name="add" size={28} color="#FFF" />
           </TouchableOpacity>
         </View>
@@ -323,7 +325,7 @@ export default function StockDebtScreen() {
       {/* Modal nhập kho */}
       <Modal visible={stockModal} transparent animationType="slide">
         <View style={styles.overlay}>
-          <ScrollView contentContainerStyle={styles.modalCard} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={[styles.modalCard, { paddingBottom: 24 + insets.bottom }]} keyboardShouldPersistTaps="handled">
             <Text style={styles.modalTitle}>{editingStockId ? 'Chỉnh sửa tồn kho' : 'Nhập kho vật tư'}</Text>
             <Text style={styles.inputLbl}>Loại</Text>
             <View style={styles.catRow}>
@@ -372,7 +374,7 @@ export default function StockDebtScreen() {
       {/* Modal công nợ */}
       <Modal visible={debtModal} transparent animationType="slide">
         <View style={styles.overlay}>
-          <ScrollView contentContainerStyle={styles.modalCard} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={[styles.modalCard, { paddingBottom: 24 + insets.bottom }]} keyboardShouldPersistTaps="handled">
             <Text style={styles.modalTitle}>{editingDebtId ? 'Chỉnh sửa công nợ' : 'Ghi công nợ mới'}</Text>
             <Text style={styles.inputLbl}>Loại nợ</Text>
             <View style={styles.catRow}>
@@ -420,7 +422,7 @@ export default function StockDebtScreen() {
       {/* Modal trả nợ */}
       <Modal visible={!!payModal} transparent animationType="fade">
         <View style={styles.overlay}>
-          <View style={styles.modalCard}>
+          <View style={[styles.modalCard, { paddingBottom: 24 + insets.bottom }]}>
             <Text style={styles.modalTitle}>Ghi nhận thanh toán</Text>
             <Text style={styles.inputLbl}>{payModal?.person_name} — Còn nợ: {formatCurrency(payModal?.remaining ?? 0)}</Text>
             <Text style={[styles.inputLbl, { marginTop: 12 }]}>Số tiền trả lần này (đ)</Text>

@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { useFocusEffect, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { deleteExpense, ExpenseCategory, ExpenseWithDetails, getExpenses, getUnsafePesticideExpenses } from '../../db/database';
 import { CARD_SHADOW, CATEGORY_META, COLORS } from '../../constants/theme';
 import { formatCurrency, formatDateVN, formatNumber } from '../../utils/format';
@@ -19,6 +20,7 @@ const FILTERS: { key: ExpenseCategory | 'all'; label: string }[] = [
 ];
 
 export default function HistoryScreen() {
+  const insets = useSafeAreaInsets();
   const [items, setItems] = useState<ExpenseWithDetails[]>([]);
   const [unsafe, setUnsafe] = useState<ExpenseWithDetails[]>([]);
   const [category, setCategory] = useState<ExpenseCategory | 'all'>('all');
@@ -107,7 +109,7 @@ export default function HistoryScreen() {
       <FlatList
         data={displayItems}
         keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[styles.listContent, { paddingBottom: 90 + insets.bottom }]}
         ListEmptyComponent={
           <View style={styles.emptyBox}>
             <Ionicons name="receipt-outline" size={40} color={COLORS.textMuted} />
@@ -237,7 +239,7 @@ export default function HistoryScreen() {
         </TouchableOpacity>
       ) : null}
 
-      <TouchableOpacity style={styles.fab} onPress={() => router.push('/add-expense')}>
+      <TouchableOpacity style={[styles.fab, { bottom: 20 + insets.bottom }]} onPress={() => router.push('/add-expense')}>
         <Ionicons name="add" size={28} color="#FFF" />
       </TouchableOpacity>
     </View>
