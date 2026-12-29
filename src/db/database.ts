@@ -1,4 +1,5 @@
 import * as SQLite from 'expo-sqlite';
+import { normalizeDateToISO, parseDateTimestamp } from '../utils/format';
 
 export type ExpenseCategory = 'fertilizer' | 'pesticide' | 'labor' | 'other';
 
@@ -494,9 +495,8 @@ export async function getExpenses(filters?: {
   if (filters?.category && filters.category !== 'all') { conditions.push('e.category = ?'); params.push(filters.category); }
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-  const limitClause = filters?.limit ? `LIMIT ${Number(filters.limit)}` : '';
 
-  return db.getAllAsync<ExpenseWithDetails>(
+  const rows = await db.getAllAsync<ExpenseWithDetails>(
     `
     SELECT e.*, p.name AS plot_name, p.location AS plot_location, s.name AS season_name,
       st.total_bought AS stock_bought,
@@ -507,11 +507,21 @@ export async function getExpenses(filters?: {
     LEFT JOIN seasons s ON e.season_id = s.id
     LEFT JOIN stock_items st ON st.category = e.category AND st.name = e.item_name
     ${whereClause}
-    ORDER BY e.date DESC, e.id DESC
-    ${limitClause}
+    ORDER BY e.id DESC
     `,
     params
   );
+
+  rows.sort((a, b) => {
+    const timeDiff = parseDateTimestamp(b.date) - parseDateTimestamp(a.date);
+    if (timeDiff !== 0) return timeDiff;
+    return b.id - a.id;
+  });
+
+  if (filters?.limit && filters.limit > 0) {
+    return rows.slice(0, Number(filters.limit));
+  }
+  return rows;
 }
 
 export async function getUnsafePesticideExpenses(): Promise<(Expense & { plot_name: string; plot_location: string })[]> {
@@ -553,10 +563,10 @@ export async function addExpense(input: Omit<Expense, 'id'> & { bought_qty?: num
         input.worker_name.trim(),
         supplier,
         input.quarantine_days,
-        input.spray_date,
+        input.spray_date ? normalizeDateToISO(input.spray_date) : '',
         input.safe_harvest_date,
         input.photo_uri,
-        input.date,
+        normalizeDateToISO(input.date),
         input.note.trim(),
       ]
     );
@@ -658,10 +668,10 @@ export async function updateExpense(id: number, input: Omit<Expense, 'id'>): Pro
         input.worker_name.trim(),
         supplier,
         input.quarantine_days,
-        input.spray_date,
+        input.spray_date ? normalizeDateToISO(input.spray_date) : '',
         input.safe_harvest_date,
         input.photo_uri,
-        input.date,
+        normalizeDateToISO(input.date),
         input.note.trim(),
         id,
       ]

@@ -12,7 +12,7 @@ import {
   getPlotSummaries, getStockItems, getSuppliers, PlotSummary, StockItem, updateExpense,
 } from '../db/database';
 import { CARD_SHADOW, CATEGORY_META, COLORS } from '../constants/theme';
-import { formatCurrency, formatNumber, todayISO } from '../utils/format';
+import { formatCurrency, formatNumber, normalizeDateToISO, todayISO } from '../utils/format';
 import { calcSafeHarvestDate } from '../utils/quarantine';
 
 const CATEGORIES: ExpenseCategory[] = ['fertilizer', 'pesticide', 'labor', 'other'];
@@ -50,7 +50,8 @@ export default function AddExpenseScreen() {
   const [originalSeasonId, setOriginalSeasonId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const safeHarvestDate = calcSafeHarvestDate(date, parseInt(quarantineDays) || 0);
+  const normalizedDate = normalizeDateToISO(date) || todayISO();
+  const safeHarvestDate = calcSafeHarvestDate(normalizedDate, parseInt(quarantineDays) || 0);
   const todayStr = todayISO();
   const yesterdayStr = (() => {
     const d = new Date();
@@ -177,10 +178,10 @@ export default function AddExpenseScreen() {
         worker_name: category === 'labor' ? workerName : '',
         supplier: category !== 'labor' ? supplier : '',
         quarantine_days: parseInt(quarantineDays) || 0,
-        spray_date: category === 'pesticide' ? date : '',
+        spray_date: category === 'pesticide' ? normalizedDate : '',
         safe_harvest_date: category === 'pesticide' ? safeHarvestDate : '',
         photo_uri: photoUri,
-        date: date.trim() || todayISO(),
+        date: normalizedDate,
         note,
       };
       if (editingExpenseId) {
